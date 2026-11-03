@@ -5,6 +5,7 @@ import { runWithEnv } from "../env";
 import { sendToUser } from "../lib/push";
 import { getTemplate, renderString, TEMPLATE_CATEGORY } from "../lib/notification-templates";
 import { trackKlaviyoEvent } from "../lib/klaviyo";
+import { clearOldAffiliateClickIps } from "../lib/affiliates";
 
 type NotificationPrefs = {
   deals?: boolean;
@@ -191,6 +192,14 @@ export const dailyNotificationTriggers = onSchedule(
 
 async function runDailyNotifications() {
     const now = new Date();
+
+    // Not a notification, but this is the one daily job: affiliate clicks
+    // only need the visitor's IP for the hour after the click.
+    try {
+      await clearOldAffiliateClickIps();
+    } catch (err) {
+      console.warn("[cron] affiliate click IP cleanup failed:", err);
+    }
 
     // ─── Welcome (T+1 day after signup) ───────────────────────────
     {

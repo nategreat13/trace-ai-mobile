@@ -427,6 +427,10 @@ revenuecatWebhookRoutes.post("/revenuecat-webhook", async (req, res) => {
       product_id: product_id ?? null,
       price: typeof price_in_purchased_currency === "number" ? price_in_purchased_currency : null,
       currency: currency ?? null,
+      // RevenueCat's USD figure. `price` above is in the buyer's currency,
+      // so it can't be summed across countries (affiliate payouts need to).
+      // Negative on refunds.
+      price_usd: typeof price === "number" ? price : null,
       expiration_at_ms: expiration_at_ms ?? null,
       period_type: period_type ?? null,
     };
@@ -701,9 +705,18 @@ revenuecatWebhookRoutes.post("/revenuecat-webhook", async (req, res) => {
           "[RC Webhook] User cancelled (access continues until expiration):",
           app_user_id
         );
-        await logAnalyticsEvent("subscription_canceled", app_user_id, baseEventProps);
-        // Remembered so the trial-ending pushes don't ask someone who already
-        // turned renewal off to "subscribe before it ends".
+        await logAnalyticsEvent("subscription_canceled", app_user_id, {
+          ...baseEventProps,
+          cancel_reason: ev.cancel_reason ?? null,
+        });
+        // A refund also arrives as CANCELLATION, with reason CUSTOMER_SUPPORT.
+        // Logged on its own so revenue reports (affiliate payouts above all)
+        // can take refunded sales back out.
+        if (ev.cancel_reason === "CUSTOMER_SUPPORT") {
+          await logAnalyticsEvent("subscription_refunded", app_user_id, baseEventProps);
+        }
+        // Keeps the trial pushes and reports able to tell people who turned
+        // renewal off from those still set to renew.
         await profileRef.update({
           autoRenewOff: true,
           canceledAt: admin.firestore.FieldValue.serverTimestamp(),

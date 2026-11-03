@@ -57,6 +57,14 @@ export const COLLECTION_NAMES = [
   // for a city Trace doesn't serve and asked to be told when it launches.
   // Doubles as the demand signal for which origin to add next.
   "airportRequests",
+  // Creator/affiliate program (Nov 2026). `affiliates` holds one doc per
+  // creator code; `affiliateClicks` records taps on their
+  // subscribe.tracetravel.co/r/<code> link so a fresh install can be matched
+  // back to the click (IP is cleared after a day); `referrals` is one doc
+  // per user saying which creator brought them in. All server-only.
+  "affiliates",
+  "affiliateClicks",
+  "referrals",
 ] as const;
 
 export type CollectionName = (typeof COLLECTION_NAMES)[number];

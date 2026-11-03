@@ -10,6 +10,7 @@ import { deleteAccountRoutes } from "./routes/delete-account";
 import { shareRoutes } from "./routes/share";
 import { supportRoutes } from "./routes/support";
 import { trackRoutes } from "./routes/track";
+import { affiliateRoutes } from "./routes/affiliate";
 
 export const app = express();
 
@@ -38,6 +39,7 @@ app.use(deleteAccountRoutes);
 app.use(shareRoutes);
 app.use(supportRoutes);
 app.use(trackRoutes);
+app.use(affiliateRoutes);
 
 app.get("/health", (_req, res) => {
   res.json({ status: "ok" });
