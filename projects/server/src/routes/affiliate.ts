@@ -128,8 +128,12 @@ affiliateRoutes.post("/affiliate/match", async (req: Request, res: Response) => 
  * Writes referrals/<uid>. First touch wins: a user who already has a
  * referral keeps it, and the response returns that one.
  *
- * Response: { referral: { code, name, via } }, 404 for an unknown or
- * expired click or code.
+ * Existing customers aren't credited to a creator: anyone who has already
+ * paid, or (for a link) whose account predates the click, as when a
+ * returning user taps a creator's link and then signs in.
+ *
+ * Response: { referral: { code, name, via } }; 404 for an unknown or
+ * expired click or code; 409 for an existing customer.
  */
 affiliateRoutes.post(
   "/affiliate/claim",
@@ -151,6 +155,9 @@ affiliateRoutes.post(
         }
 
         // All reads before any write: Firestore transactions require it.
+        const profileSnap = await tx.get(colRef("userProfiles").where("userId", "==", uid).limit(1));
+        const profile = profileSnap.docs[0];
+        if (profile?.get("firstPurchaseAt")) return { status: "existing_customer" as const };
         let code: string;
         let via: "link" | "code";
         const clickRef = clickId ? colRef("affiliateClicks").doc(clickId) : null;
@@ -164,6 +171,10 @@ affiliateRoutes.post(
             Date.now() - createdAt.toMillis() > CLAIM_WINDOW_MS
           ) {
             return { status: "not_found" as const };
+          }
+          const profileCreated = profile?.get("createdAt") as admin.firestore.Timestamp | undefined;
+          if (profileCreated && profileCreated.toMillis() < createdAt.toMillis() - 60 * 60 * 1000) {
+            return { status: "existing_customer" as const };
           }
           code = click.get("code") as string;
           via = "link";
@@ -194,6 +205,10 @@ affiliateRoutes.post(
 
       if (result.status === "not_found") {
         res.status(404).json({ error: "Unknown or expired" });
+        return;
+      }
+      if (result.status === "existing_customer") {
+        res.status(409).json({ error: "Existing customer" });
         return;
       }
       const affiliate = await colRef("affiliates").doc(result.code).get();

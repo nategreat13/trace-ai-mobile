@@ -63,6 +63,8 @@ export type AnalyticsEventName =
   | "first_session_done"
   // "Already have an account? Sign in" on the first onboarding step.
   | "onboarding_sign_in_tapped"
+  // First open matched to a tap on a creator's link (lib/affiliate.ts).
+  | "affiliate_click_matched"
   | "feed_ready_keep_swiping"
   | "feed_ready_sign_in"
   | "feed_ready_free_deal_opened"

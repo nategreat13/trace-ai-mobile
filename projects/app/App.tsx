@@ -17,6 +17,7 @@ import { logEvent } from "./src/lib/analytics";
 import AnalyticsLifecycle from "./src/components/AnalyticsLifecycle";
 import { initEnvFromStorage } from "./src/lib/env";
 import { initDeviceId } from "./src/lib/device";
+import { checkForAffiliateClick, claimPendingAffiliate, saveAffiliateCode } from "./src/lib/affiliate";
 import {
   configureNotificationHandler,
   subscribeToNotifications,
@@ -31,8 +32,9 @@ import {
  * produce empty `hostname`/`pathname` or throw. Parsing manually with
  * a small regex avoids that whole class of bug.
  *
- * Returns { host, path, query } for our two known shapes:
+ * Returns { host, path, query } for our known shapes:
  *   tracetravel://share/<id>         → { host: "share", path: "<id>", ... }
+ *   tracetravel://r/<code>           → { host: "r", path: "<code>", ... }
  *   tracetravel://upgrade-success?plan=premium
  *                                    → { host: "upgrade-success", path: "", ... }
  */
@@ -73,6 +75,10 @@ function handleDeepLink(
     const shareId = parsed.path;
     if (shareId) nav.navigate("SharedDeal", { shareId });
     else console.log("[deep-link] share with no id");
+  } else if (parsed.host === "r") {
+    // A creator link opened with the app already installed: credit the
+    // creator; nothing to navigate to.
+    void saveAffiliateCode(decodeURIComponent(parsed.path));
   }
 }
 
@@ -113,6 +119,24 @@ function isDeepLinkRoutable(
  * is identical — so the previous `setPendingUrl((u) => u)` retry was
  * silently a no-op.
  */
+/**
+ * Creator attribution (lib/affiliate.ts): once per install, checks whether
+ * this phone just tapped a creator's link; then claims any pending match as
+ * soon as a user is signed in (the anonymous onboarding session counts) and
+ * RevenueCat is configured, which AuthContext finishes before `loading`
+ * turns false.
+ */
+function AffiliateAttribution() {
+  const { user, loading } = useAuth();
+  useEffect(() => {
+    void checkForAffiliateClick();
+  }, []);
+  useEffect(() => {
+    if (user && !loading) void claimPendingAffiliate();
+  }, [user?.uid, loading]);
+  return null;
+}
+
 function DeepLinkHandler({
   navRef,
 }: {
@@ -287,6 +311,7 @@ export default function App() {
           <TrialProvider>
             <AnalyticsLifecycle />
             <DeepLinkHandler navRef={navRef} />
+            <AffiliateAttribution />
             <NavigationContainer
               ref={navRef}
               onReady={handleNavigationStateChange}

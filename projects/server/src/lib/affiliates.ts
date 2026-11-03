@@ -73,8 +73,10 @@ export type DevicePlatform = "ios" | "android" | "other";
 
 /**
  * What narrows a match when several clicks share an IP (a household, an
- * office). iOS reports its version the same way in a browser user agent and
- * in the app, so the major version is compared there. Android's app-side
+ * office). On iOS the major version is compared, but it only helps for
+ * phones before iOS 26: Safari on iOS 26 freezes its user agent at
+ * "OS 18_x" while the app reports 26, so those fall through to a
+ * platform-only match (see /affiliate/match). Android's app-side
  * `Platform.Version` is an API level, not the OS version the browser shows,
  * so Android matches on platform alone.
  */
