@@ -10,6 +10,7 @@ const TABS = [
   { href: "/devices", label: "Installs" },
   { href: "/subscriptions", label: "Subscriptions" },
   { href: "/promo-codes", label: "Promo codes" },
+  { href: "/affiliates", label: "Affiliates" },
   { href: "/notifications", label: "Notifications" },
   { href: "/exclusions", label: "Exclusions" },
   { href: "/email-whitelist", label: "Email whitelist" },
