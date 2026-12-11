@@ -238,11 +238,9 @@ const COORDS: Record<string, Coord> = {
   //
   // TWO FROM THAT SWEEP ARE DELIBERATELY NOT HERE, because the feed's name
   // does not say which city it is and a wrong pin is worse than a missing
-  // one: "Jackson" is either Wyoming or Mississippi, and "San José" is
-  // either Costa Rica or California. On the website the second of those is
-  // worse than a missing pin — it also decides which region a visitor is
-  // told the deal is in — so both are left for somebody to check against a
-  // real deal.
+  // one: "Jackson" is either Wyoming or Mississippi, so it is still left for
+  // somebody to check against a real deal. ("San José" was the other one.
+  // Trevor settled it on 10 Dec 2026: Costa Rica, not California.)
   aspen: { lat: 39.1911, lng: -106.8175 },
   indianapolis: { lat: 39.7684, lng: -86.1581 },
   newark: { lat: 40.7357, lng: -74.1724 },
@@ -257,6 +255,8 @@ const COORDS: Record<string, Coord> = {
   manila: { lat: 14.5995, lng: 120.9842 },
   "taipei city": { lat: 25.033, lng: 121.5654 },
   "tel aviv-yafo": { lat: 32.0853, lng: 34.7818 },
+  // Costa Rica, confirmed by Trevor — not San Jose, California.
+  "san jose": { lat: 9.9281, lng: -84.0907 },
 };
 
 /**
