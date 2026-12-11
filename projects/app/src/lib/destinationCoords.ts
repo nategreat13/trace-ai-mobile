@@ -3,9 +3,11 @@
  *
  * The deals API returns destinations as plain city-name strings
  * ("Salt Lake City", "São Paulo") with no airport code or lat/lng, so the
- * map has to resolve position from the name. This table covers the 144
+ * map has to resolve position from the name. This table began as the 144
  * distinct destinations the prod API returned across the 8 largest origin
- * airports on 2026-07-23 — the full serviced set at that time, not a sample.
+ * airports on 2026-07-23, and has been topped up twice since from sweeps of
+ * the live feed — see the dated blocks at the foot of COORDS. The feed keeps
+ * adding places, so it goes stale unless somebody re-checks it.
  *
  * Coordinates are city centres (not airports) to a few decimal places —
  * the map plots cities, and an airport can sit 30-60km out of town, which
@@ -205,6 +207,56 @@ const COORDS: Record<string, Coord> = {
   melbourne: { lat: -37.8136, lng: 144.9631 },
   perth: { lat: -31.9505, lng: 115.8605 },
   sydney: { lat: -33.8688, lng: 151.2093 },
+
+  // — Added Nov 2026 from the live SLC feed —
+  // These 14 were in the deals but not in this table, so the map was
+  // dropping them. Checked against the actual deals rather than assumed:
+  // "Panama City" is Panama, not Florida (its deal page talks about Casco
+  // Viejo and the canal, 12 hr 33 min and 2 stops from SLC), and "La Paz"
+  // is Bolivia, not Mexico (Valle de la Luna, the Witches' Market and the
+  // Teleférico, 23 hr 40 min and 4 stops). Keep this list in sync with the
+  // website's copy.
+  albuquerque: { lat: 35.0844, lng: -106.6504 },
+  boise: { lat: 43.615, lng: -116.2023 },
+  columbus: { lat: 39.9612, lng: -82.9988 },
+  "oklahoma city": { lat: 35.4676, lng: -97.5164 },
+  bonaire: { lat: 12.15, lng: -68.2667 },
+  "montego bay": { lat: 18.4762, lng: -77.8939 },
+  "santo domingo": { lat: 18.4861, lng: -69.9312 },
+  "sint maarten": { lat: 18.0237, lng: -63.0458 },
+  guadalajara: { lat: 20.6597, lng: -103.3496 },
+  merida: { lat: 20.9674, lng: -89.5926 },
+  "panama city": { lat: 8.9824, lng: -79.5199 },
+  "la paz": { lat: -16.4897, lng: -68.1193 },
+  kathmandu: { lat: 27.7172, lng: 85.324 },
+  kochi: { lat: 9.9312, lng: 76.2673 },
+
+  // — Added Dec 2026, from a sweep of all 23 airports —
+  // The 171 distinct destinations the live feed returned on 10 Dec 2026
+  // against this table: these were being dropped, so they had no map pin.
+  // Keep this list in sync with the website's copy.
+  //
+  // TWO FROM THAT SWEEP ARE DELIBERATELY NOT HERE, because the feed's name
+  // does not say which city it is and a wrong pin is worse than a missing
+  // one: "Jackson" is either Wyoming or Mississippi, and "San José" is
+  // either Costa Rica or California. On the website the second of those is
+  // worse than a missing pin — it also decides which region a visitor is
+  // told the deal is in — so both are left for somebody to check against a
+  // real deal.
+  aspen: { lat: 39.1911, lng: -106.8175 },
+  indianapolis: { lat: 39.7684, lng: -86.1581 },
+  newark: { lat: 40.7357, lng: -74.1724 },
+  omaha: { lat: 41.2565, lng: -95.9345 },
+  reno: { lat: 39.5296, lng: -119.8138 },
+  richmond: { lat: 37.5407, lng: -77.436 },
+  hamburg: { lat: 53.5511, lng: 9.9937 },
+  london: { lat: 51.5074, lng: -0.1278 },
+  vancouver: { lat: 49.2827, lng: -123.1207 },
+  winnipeg: { lat: 49.8951, lng: -97.1384 },
+  nassau: { lat: 25.0443, lng: -77.3504 },
+  manila: { lat: 14.5995, lng: 120.9842 },
+  "taipei city": { lat: 25.033, lng: 121.5654 },
+  "tel aviv-yafo": { lat: 32.0853, lng: 34.7818 },
 };
 
 /**
